@@ -1,0 +1,71 @@
+﻿@model Models.Media
+
+@if (Model != null)
+{
+    int connectedId = Models.User.ConnectedUser.Id;
+    bool isVisible = Model.Shared || Models.User.ConnectedUser.IsAdmin || Model.OwnerId == connectedId;
+
+    if (isVisible)
+    {
+        <dl>
+            <dd>
+                @if ((Models.User.ConnectedUser.Id == Model.OwnerId || Models.User.ConnectedUser.IsAdmin) && Model.Shared)
+                {
+                    <span style="color:grey">[Partagé]</span>
+                }
+            </dd>
+            <dd class="mediaTitle">
+                @Model.Title
+            </dd>
+            <!--LIKES-->
+            <dd style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+                <span style="font-size:0.9em; color:gray;"
+                      title="@(Model.LikesCount > 0 ? Model.LikedByNames : "Aucun j'aime")">
+                    @Model.LikesCount j'aime
+                </span>
+                <a href="#" id="toggleLikeCmdDetails" mediaId="@Model.Id"
+                   title="@(Model.LikedByConnectedUser ? "Retirer mon j'aime" : "Ajouter un j'aime")"
+                   style="color: @(Model.LikedByConnectedUser ? "red" : "gray"); font-size:1.1em;">
+                    <i class="@(Model.LikedByConnectedUser ? "fas fa-thumbs-up" : "far fa-thumbs-up")"></i>
+                </a>
+            </dd>
+            <dd>
+                @Helper.YoutubePlayer(Model.YoutubeId)
+            </dd>
+            <dd class="mediaDescription description">
+                @Model.Description
+            </dd>
+            <dt>
+                Catégorie
+            </dt>
+
+            <dd>
+                @Model.Category
+            </dd>
+
+            <dt>
+                Date de publication
+            </dt>
+
+            <dd>
+                @Helper.When(Model.PublishDate)
+            </dd>
+            <dt>
+                Ajouté par
+            </dt>
+
+            <dd class="owner" ownerid="@Model.OwnerId">
+                @Helper.AvatarUser(Model.Owner)
+            </dd>
+
+        </dl>
+    }
+    else
+    {
+        <h2 style="color:red">Cette vidéo n'est plus partagée...</h2>
+    }
+}
+else
+{
+    <h2 style="color:red">Cette vidéo a été effacée...</h2>
+}

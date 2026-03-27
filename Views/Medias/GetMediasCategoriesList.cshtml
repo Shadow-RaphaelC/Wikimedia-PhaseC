@@ -1,0 +1,27 @@
+﻿@{
+    List<string> categories = DAL.DB.Medias.MediasCategories();
+    string selectedCategory = (string)Session["SelectedCategory"];
+    int selectedUserId = Session["FilterUserId"] != null ? (int)Session["FilterUserId"] : 0;
+
+    
+    var uploaderIds = DAL.DB.Medias.ToList().Select(m => m.OwnerId).Distinct();
+    var uploaders = DAL.DB.Users.ToList().Where(u => uploaderIds.Contains(u.Id)).OrderBy(u => u.Name).ToList();
+}
+
+<select id="categorySelect" class="form-control">
+    <option value="" selected>Toutes les catégories</option>
+    @foreach (var category in categories)
+    {
+        string selected = selectedCategory == category ? "selected" : "";
+        <option value="@category" @selected>@category</option>
+    }
+</select>
+
+<select id="userFilterSelect" class="form-control" style="margin-top:4px;">
+    <option value="0">Tous les usagers</option>
+    @foreach (var user in uploaders)
+    {
+        string selected = selectedUserId == user.Id ? "selected" : "";
+        <option value="@user.Id" @selected>@user.Name</option>
+    }
+</select>
